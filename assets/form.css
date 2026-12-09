@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2328;background:#f4f5f7}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.top{background:var(--brand);color:#fff;padding:32px 0 28px;margin-bottom:24px}
+.top h1{margin:4px 0 8px;font-size:1.9rem}
+.eyebrow{margin:0;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;opacity:.85}
+.lead{margin:0;max-width:680px;opacity:.95}
+.top .req{color:#fff}
+fieldset{background:#fff;border:1px solid #dde0e4;border-radius:10px;padding:20px 22px 22px;margin:0 0 18px}
+legend{font-weight:650;font-size:1.08rem;padding:0 6px;display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--brand);color:#fff;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 16px}
+.span2{grid-column:span 2}.span3{grid-column:1/-1}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.span2,.span3{grid-column:auto}}
+[hidden]{display:none!important}
+label{display:block;font-size:.9rem;font-weight:550}
+label>input,label>select,label>textarea{display:block;margin-top:4px}
+.err{display:block}
+input,select,textarea{font:inherit;font-weight:400;padding:9px 10px;border:1px solid #c4c9d0;border-radius:7px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+.invalid{border-color:#c62828;background:#fff6f6}
+.req{color:#c62828}
+.err{color:#c62828;font-weight:400;min-height:0}
+.hint{margin:0 0 14px;color:#57606a;font-size:.9rem}
+.check{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;margin:6px 0}
+.check input{width:auto;margin-top:4px}
+.cargas{display:grid;gap:10px;margin-top:14px}
+.carga{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;padding:12px;border:1px dashed #c4c9d0;border-radius:8px}
+@media (max-width:720px){.carga{grid-template-columns:1fr}}
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 8px}
+button{font:inherit;font-weight:650;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:12px 28px;cursor:pointer}
+button[disabled]{opacity:.6;cursor:wait}
+#estado{margin:0}
+#estado.error{color:#c62828}
+.hp{position:absolute;left:-9999px}
+.gracias{background:#fff;border:1px solid #dde0e4;border-radius:10px;padding:28px}
+.foot{color:#57606a;font-size:.85rem;padding-top:8px;padding-bottom:40px}

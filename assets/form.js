@@ -1,0 +1,145 @@
+(function () {
+  "use strict";
+  var form = document.getElementById("ficha");
+  var estado = document.getElementById("estado");
+  var cfg = window.RRHH_CONFIG || {};
+
+  // ---------- RUT ----------
+  function limpiarRut(v) { return String(v || "").replace(/[^0-9kK]/g, "").toUpperCase(); }
+  function rutValido(v) {
+    var r = limpiarRut(v);
+    if (r.length < 2) return false;
+    var cuerpo = r.slice(0, -1), dv = r.slice(-1);
+    if (!/^\d+$/.test(cuerpo)) return false;
+    var suma = 0, m = 2;
+    for (var i = cuerpo.length - 1; i >= 0; i--) { suma += +cuerpo[i] * m; m = m === 7 ? 2 : m + 1; }
+    var res = 11 - (suma % 11);
+    var esperado = res === 11 ? "0" : res === 10 ? "K" : String(res);
+    return dv === esperado;
+  }
+  function formatearRut(v) {
+    var r = limpiarRut(v);
+    if (r.length < 2) return r;
+    var cuerpo = r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return cuerpo + "-" + r.slice(-1);
+  }
+  form.querySelectorAll("[data-rut]").forEach(function (el) {
+    el.addEventListener("blur", function () {
+      if (el.value) el.value = formatearRut(el.value);
+      var err = form.querySelector('.err[data-for="' + el.name + '"]');
+      var ok = !el.value || rutValido(el.value);
+      el.classList.toggle("invalid", !ok);
+      if (err) err.textContent = ok ? "" : "RUT inválido, revisa el dígito verificador.";
+    });
+  });
+
+  // ---------- Secciones condicionales ----------
+  function show(sel, on) {
+    form.parentNode.querySelectorAll(sel).forEach(function (el) {
+      el.hidden = !on;
+      el.querySelectorAll("input,select,textarea").forEach(function (i) {
+        if (on && i.dataset.reqWhenShown) i.required = true;
+        if (!on) { if (i.required) i.dataset.reqWhenShown = "1"; i.required = false; }
+      });
+    });
+  }
+  // Marca como obligatorios los campos que llevan * dentro de bloques condicionales
+  form.parentNode.querySelectorAll(".if-extranjero label, label.if-isapre, label.if-otra-nac").forEach(function (l) {
+    if (l.querySelector(".req")) { var i = l.querySelector("input,select"); if (i) i.dataset.reqWhenShown = "1"; }
+  });
+  function refrescar() {
+    var nac = form.nacionalidad.value;
+    show(".if-extranjero", nac && nac !== "Chilena");
+    show(".if-otra-nac", nac === "Otra");
+    show(".if-isapre", form.salud.value === "Isapre");
+    show(".if-apv", form.apv.value === "Sí");
+    show(".if-plazo", form.tipo_contrato.value === "Plazo fijo" || form.tipo_contrato.value === "Por obra o faena");
+  }
+  form.addEventListener("change", refrescar);
+  refrescar();
+
+  // ---------- Cargas familiares ----------
+  var cont = document.getElementById("cargas");
+  function dibujarCargas() {
+    var n = Math.max(0, Math.min(20, parseInt(form.cargas_numero.value, 10) || 0));
+    var actuales = cont.children.length;
+    for (var i = actuales; i < n; i++) {
+      var d = document.createElement("div");
+      d.className = "carga";
+      d.innerHTML =
+        '<label>Nombre carga ' + (i + 1) + '<input name="carga_nombre"></label>' +
+        '<label>RUT<input name="carga_rut" placeholder="12.345.678-9"></label>' +
+        '<label>Parentesco<select name="carga_parentesco"><option value="">—</option><option>Hijo(a)</option><option>Cónyuge</option><option>Conviviente civil</option><option>Madre/Padre</option><option>Otro</option></select></label>' +
+        '<label>Fecha nac.<input type="date" name="carga_nacimiento"></label>';
+      cont.appendChild(d);
+    }
+    while (cont.children.length > n) cont.removeChild(cont.lastChild);
+  }
+  form.cargas_numero.addEventListener("input", dibujarCargas);
+
+  // ---------- Envío ----------
+  function recolectar() {
+    var data = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.name === "_hp" || el.name.indexOf("carga_") === 0 && el.name !== "cargas_numero") return;
+      if (el.closest("[hidden]")) return;
+      data[el.name] = el.type === "checkbox" ? el.checked : el.value.trim();
+    });
+    data.cargas = Array.prototype.map.call(cont.children, function (c) {
+      return {
+        nombre: c.querySelector('[name="carga_nombre"]').value.trim(),
+        rut: formatearRut(c.querySelector('[name="carga_rut"]').value),
+        parentesco: c.querySelector('[name="carga_parentesco"]').value,
+        fecha_nacimiento: c.querySelector('[name="carga_nacimiento"]').value
+      };
+    });
+    return data;
+  }
+
+  function validar() {
+    var primero = null;
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.willValidate) return;
+      var ok = el.checkValidity();
+      if (ok && el.hasAttribute("data-rut") && el.value) ok = rutValido(el.value);
+      el.classList.toggle("invalid", !ok);
+      if (!ok && !primero) primero = el;
+    });
+    return primero;
+  }
+
+  function msg(t, err) { estado.textContent = t; estado.className = err ? "error" : ""; }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var malo = validar();
+    if (malo) { msg("Revisa los campos marcados en rojo.", true); malo.focus(); return; }
+    if (!cfg.endpoint) { msg("El envío aún no está activado. Avísale a RR.HH.", true); return; }
+
+    var btn = document.getElementById("enviar");
+    btn.disabled = true; msg("Enviando…");
+    var payload = {
+      empresa: form.dataset.empresa,
+      empresa_nombre: form.dataset.empresaNombre,
+      enviado_en: new Date().toISOString(),
+      _hp: form._hp.value,
+      datos: recolectar()
+    };
+    fetch(cfg.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // evita preflight CORS
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; }); })
+      .then(function (j) {
+        form.hidden = true;
+        document.getElementById("codigo").textContent = j.id || "—";
+        document.getElementById("gracias").hidden = false;
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        msg("No se pudo enviar (" + err.message + "). Intenta de nuevo en unos minutos.", true);
+        btn.disabled = false;
+      });
+  });
+})();
