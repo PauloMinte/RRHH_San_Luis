@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ficha de ingreso de trabajador · San Luis</title>
+<link rel="stylesheet" href="assets/form.css">
+<style>:root{--brand:#1d4e89;}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Recursos Humanos</p>
+    <h1>San Luis</h1>
+    <p class="lead">Ficha de ingreso de nuevo trabajador. Estos datos se usan para redactar tu contrato de trabajo (art. 10 del Código del Trabajo) y para tus cotizaciones previsionales. Los campos con <span class="req">*</span> son obligatorios.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<form id="ficha" novalidate data-empresa="san-luis" data-empresa-nombre="San Luis">
+  <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <!-- 1. Identificación -->
+  <fieldset>
+    <legend><span class="n">1</span> Identificación personal</legend>
+    <div class="grid">
+      <label>Nombres <span class="req">*</span><input name="nombres" required autocomplete="given-name"></label>
+      <label>Apellido paterno <span class="req">*</span><input name="apellido_paterno" required autocomplete="family-name"></label>
+      <label>Apellido materno<input name="apellido_materno"></label>
+      <label>RUT <span class="req">*</span><input name="rut" required placeholder="12.345.678-9" inputmode="text" data-rut><small class="err" data-for="rut"></small></label>
+      <label>Fecha de nacimiento <span class="req">*</span><input type="date" name="fecha_nacimiento" required autocomplete="bday"></label>
+      <label>Sexo <span class="req">*</span>
+        <select name="sexo" required><option value="">Seleccione…</option><option>Femenino</option><option>Masculino</option><option>Otro / prefiere no decir</option></select></label>
+      <label>Estado civil <span class="req">*</span>
+        <select name="estado_civil" required><option value="">Seleccione…</option><option>Soltero(a)</option><option>Casado(a)</option><option>Conviviente civil</option><option>Divorciado(a)</option><option>Viudo(a)</option><option>Separado(a)</option></select></label>
+      <label>Nacionalidad <span class="req">*</span>
+        <select name="nacionalidad" required data-toggle="extranjero">
+          <option value="">Seleccione…</option><option>Chilena</option><option>Venezolana</option><option>Peruana</option><option>Colombiana</option><option>Haitiana</option><option>Boliviana</option><option>Argentina</option><option>Ecuatoriana</option><option>Otra</option>
+        </select></label>
+      <label class="if-otra-nac" hidden>¿Cuál nacionalidad? <span class="req">*</span><input name="nacionalidad_otra"></label>
+      <label>Nivel de estudios <span class="req">*</span>
+        <select name="nivel_estudios" required><option value="">Seleccione…</option><option>Básica incompleta</option><option>Básica completa</option><option>Media incompleta</option><option>Media completa</option><option>Técnico profesional</option><option>Universitaria</option><option>Postgrado</option></select></label>
+      <label>Profesión u oficio<input name="profesion"></label>
+    </div>
+  </fieldset>
+
+  <!-- 1b. Extranjeros -->
+  <fieldset class="if-extranjero" hidden>
+    <legend><span class="n">1b</span> Documentos de extranjería</legend>
+    <p class="hint">Para trabajar en Chile se requiere residencia o permiso de trabajo vigente (Ley 21.325).</p>
+    <div class="grid">
+      <label>Tipo de documento <span class="req">*</span>
+        <select name="ext_tipo_documento"><option value="">Seleccione…</option><option>Cédula de identidad para extranjeros</option><option>Pasaporte</option><option>Otro</option></select></label>
+      <label>Número de documento <span class="req">*</span><input name="ext_numero_documento"></label>
+      <label>Situación migratoria <span class="req">*</span>
+        <select name="ext_situacion"><option value="">Seleccione…</option><option>Residencia definitiva</option><option>Residencia temporal</option><option>Permiso de trabajo en trámite (con autorización)</option><option>Otra</option></select></label>
+      <label>Vencimiento de residencia o permiso<input type="date" name="ext_vencimiento"></label>
+    </div>
+  </fieldset>
+
+  <!-- 2. Domicilio y contacto -->
+  <fieldset>
+    <legend><span class="n">2</span> Domicilio y contacto</legend>
+    <div class="grid">
+      <label class="span2">Calle y número <span class="req">*</span><input name="direccion" required autocomplete="street-address" placeholder="Av. Ejemplo 1234"></label>
+      <label>Depto / casa / block<input name="direccion_detalle"></label>
+      <label>Comuna <span class="req">*</span><input name="comuna" required></label>
+      <label>Región <span class="req">*</span>
+        <select name="region" required><option value="">Seleccione…</option>
+          <option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana de Santiago</option><option>O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option>Aysén</option><option>Magallanes</option>
+        </select></label>
+      <label>Teléfono celular <span class="req">*</span><input type="tel" name="telefono" required placeholder="+56 9 1234 5678" autocomplete="tel"></label>
+      <label>Correo electrónico <span class="req">*</span><input type="email" name="email" required autocomplete="email"></label>
+    </div>
+  </fieldset>
+
+  <!-- 3. Previsión -->
+  <fieldset>
+    <legend><span class="n">3</span> Previsión social</legend>
+    <div class="grid">
+      <label>AFP <span class="req">*</span>
+        <select name="afp" required><option value="">Seleccione…</option><option>Capital</option><option>Cuprum</option><option>Habitat</option><option>Modelo</option><option>PlanVital</option><option>ProVida</option><option>Uno</option><option>IPS (ex INP)</option><option>No cotiza (pensionado u otro)</option><option>No tengo AFP (primer empleo)</option></select></label>
+      <label>Sistema de salud <span class="req">*</span>
+        <select name="salud" required data-toggle="isapre"><option value="">Seleccione…</option><option>Fonasa</option><option>Isapre</option></select></label>
+      <label class="if-isapre" hidden>Isapre <span class="req">*</span>
+        <select name="isapre_nombre"><option value="">Seleccione…</option><option>Banmédica</option><option>Colmena</option><option>Consalud</option><option>Cruz Blanca</option><option>Esencial</option><option>Nueva Masvida</option><option>Vida Tres</option><option>Otra</option></select></label>
+      <label class="if-isapre" hidden>Valor del plan (UF o $) <span class="req">*</span><input name="isapre_plan" placeholder="Ej: 3,5 UF"></label>
+      <label>¿Es pensionado(a)? <span class="req">*</span>
+        <select name="pensionado" required><option value="">Seleccione…</option><option>No</option><option>Sí, por vejez</option><option>Sí, por invalidez</option></select></label>
+      <label>¿Tiene credencial de discapacidad (RND)?
+        <select name="discapacidad"><option>No</option><option>Sí</option><option>Prefiero no informar</option></select></label>
+      <label>¿Cotiza APV?
+        <select name="apv" data-toggle="apv"><option>No</option><option>Sí</option></select></label>
+      <label class="if-apv" hidden>Institución y monto APV<input name="apv_detalle" placeholder="Ej: AFP Habitat, $20.000 mensual"></label>
+      <label>N° de cargas familiares<input type="number" name="cargas_numero" min="0" max="20" value="0"></label>
+    </div>
+    <div id="cargas" class="cargas"></div>
+  </fieldset>
+
+  <!-- 4. Datos bancarios -->
+  <fieldset>
+    <legend><span class="n">4</span> Pago de remuneraciones</legend>
+    <div class="grid">
+      <label>Banco <span class="req">*</span>
+        <select name="banco" required><option value="">Seleccione…</option><option>BancoEstado</option><option>Banco de Chile / Edwards</option><option>Santander</option><option>BCI / MACH</option><option>Scotiabank</option><option>Itaú</option><option>Banco Falabella</option><option>Banco Ripley</option><option>Security</option><option>BICE</option><option>Consorcio</option><option>Internacional</option><option>Coopeuch</option><option>Tenpo</option><option>Mercado Pago</option><option>Otro</option></select></label>
+      <label>Tipo de cuenta <span class="req">*</span>
+        <select name="tipo_cuenta" required><option value="">Seleccione…</option><option>CuentaRUT / Cuenta vista</option><option>Cuenta corriente</option><option>Cuenta de ahorro</option></select></label>
+      <label>Número de cuenta <span class="req">*</span><input name="numero_cuenta" required inputmode="numeric"></label>
+    </div>
+  </fieldset>
+
+  <!-- 5. Emergencia -->
+  <fieldset>
+    <legend><span class="n">5</span> Contacto de emergencia</legend>
+    <div class="grid">
+      <label>Nombre completo <span class="req">*</span><input name="emergencia_nombre" required></label>
+      <label>Parentesco <span class="req">*</span><input name="emergencia_parentesco" required placeholder="Ej: madre, pareja"></label>
+      <label>Teléfono <span class="req">*</span><input type="tel" name="emergencia_telefono" required></label>
+    </div>
+  </fieldset>
+
+  <!-- 6. Cargo y condiciones -->
+  <fieldset>
+    <legend><span class="n">6</span> Cargo y condiciones del contrato</legend>
+    <p class="hint">Completa lo que hayas acordado con la empresa. Si no sabes algún dato, déjalo en blanco y RR.HH. lo completará.</p>
+    <div class="grid">
+      <label>Cargo <span class="req">*</span><input name="cargo" required placeholder="Ej: Cajero(a), Reponedor(a)"></label>
+      <label>Local o lugar de trabajo<input name="lugar_trabajo"></label>
+      <label>Fecha de inicio <span class="req">*</span><input type="date" name="fecha_ingreso" required></label>
+      <label>Tipo de contrato
+        <select name="tipo_contrato" data-toggle="plazo"><option value="">No sé / lo define RR.HH.</option><option>Plazo fijo</option><option>Indefinido</option><option>Por obra o faena</option></select></label>
+      <label class="if-plazo" hidden>Fecha de término<input type="date" name="fecha_termino"></label>
+      <label>Jornada
+        <select name="jornada"><option value="">No sé / lo define RR.HH.</option><option>Completa (42 horas semanales)</option><option>Parcial (30 horas o menos)</option><option>Por turnos</option><option>Art. 22 (sin límite de jornada)</option></select></label>
+      <label class="span2">Horario y días acordados<input name="horario" placeholder="Ej: lunes a sábado, 09:00 a 17:00, colación 1 hora"></label>
+      <label>Sueldo base acordado ($)<input name="sueldo_base" inputmode="numeric" placeholder="Monto bruto mensual"></label>
+      <label class="span3">Funciones principales<textarea name="funciones" rows="2" placeholder="Ej: atención de caja, reposición de góndolas, aseo del local"></textarea></label>
+      <label class="span3">Otros acuerdos (bonos, colación, movilidad, etc.)<textarea name="otros_acuerdos" rows="2"></textarea></label>
+      <label>Talla de uniforme<select name="talla"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></label>
+      <label>Talla de calzado<input name="talla_calzado" inputmode="numeric"></label>
+    </div>
+  </fieldset>
+
+  <!-- 7. Declaraciones -->
+  <fieldset>
+    <legend><span class="n">7</span> Declaraciones</legend>
+    <label class="check"><input type="checkbox" name="declara_veracidad" required> Declaro que la información entregada es verdadera y completa. <span class="req">*</span></label>
+    <label class="check"><input type="checkbox" name="consiente_datos" required> Autorizo a San Luis a tratar estos datos personales solo para fines de mi relación laboral (contrato, remuneraciones, cotizaciones y obligaciones legales), conforme a la ley de protección de datos personales. <span class="req">*</span></label>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit" id="enviar">Enviar ficha</button>
+    <p id="estado" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<section id="gracias" hidden class="gracias">
+  <h2>¡Ficha enviada!</h2>
+  <p>Gracias. Recursos Humanos de San Luis revisará tus datos y te contactará para firmar el contrato.</p>
+  <p class="hint">Código de recepción: <strong id="codigo"></strong></p>
+</section>
+</main>
+
+<footer class="wrap foot">Documentos que debes presentar al firmar: cédula de identidad, certificado de AFP, certificado de salud (Fonasa/Isapre) y certificado de antecedentes.</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/form.js"></script>
+</body>
+</html>
