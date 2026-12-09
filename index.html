@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Ficha de ingreso de trabajador · San Luis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/form.css">
-<style>:root{--brand:#1d4e89;}</style>
+<style>:root{--brand:#1f4d3a;--accent:#a8572a;--paper:#f4efe4;--head:"Fraunces",Georgia,serif}</style>
 </head>
 <body>
 <header class="top">
@@ -18,6 +20,7 @@
 </header>
 
 <main class="wrap">
+<div id="sin-oferta" class="aviso" hidden><strong>Este formulario debe abrirse desde el link personal que te envió la empresa.</strong> Pídele a RR.HH. tu link de ingreso.</div>
 <form id="ficha" novalidate data-empresa="san-luis" data-empresa-nombre="San Luis">
   <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -120,26 +123,12 @@
     </div>
   </fieldset>
 
-  <!-- 6. Cargo y condiciones -->
-  <fieldset>
+  <!-- 6. Cargo y condiciones (las fija la empresa, solo lectura) -->
+  <fieldset class="readonly">
     <legend><span class="n">6</span> Cargo y condiciones del contrato</legend>
-    <p class="hint">Completa lo que hayas acordado con la empresa. Si no sabes algún dato, déjalo en blanco y RR.HH. lo completará.</p>
-    <div class="grid">
-      <label>Cargo <span class="req">*</span><input name="cargo" required placeholder="Ej: Cajero(a), Reponedor(a)"></label>
-      <label>Local o lugar de trabajo<input name="lugar_trabajo"></label>
-      <label>Fecha de inicio <span class="req">*</span><input type="date" name="fecha_ingreso" required></label>
-      <label>Tipo de contrato
-        <select name="tipo_contrato" data-toggle="plazo"><option value="">No sé / lo define RR.HH.</option><option>Plazo fijo</option><option>Indefinido</option><option>Por obra o faena</option></select></label>
-      <label class="if-plazo" hidden>Fecha de término<input type="date" name="fecha_termino"></label>
-      <label>Jornada
-        <select name="jornada"><option value="">No sé / lo define RR.HH.</option><option>Completa (42 horas semanales)</option><option>Parcial (30 horas o menos)</option><option>Por turnos</option><option>Art. 22 (sin límite de jornada)</option></select></label>
-      <label class="span2">Horario y días acordados<input name="horario" placeholder="Ej: lunes a sábado, 09:00 a 17:00, colación 1 hora"></label>
-      <label>Sueldo base acordado ($)<input name="sueldo_base" inputmode="numeric" placeholder="Monto bruto mensual"></label>
-      <label class="span3">Funciones principales<textarea name="funciones" rows="2" placeholder="Ej: atención de caja, reposición de góndolas, aseo del local"></textarea></label>
-      <label class="span3">Otros acuerdos (bonos, colación, movilidad, etc.)<textarea name="otros_acuerdos" rows="2"></textarea></label>
-      <label>Talla de uniforme<select name="talla"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></label>
-      <label>Talla de calzado<input name="talla_calzado" inputmode="numeric"></label>
-    </div>
+    <p class="hint">Estas condiciones las fijó la empresa y no se pueden modificar. Léelas con atención antes de aceptarlas.</p>
+    <dl id="oferta" class="oferta"></dl>
+    <label class="check"><input type="checkbox" name="acepta_condiciones" required> He leído y acepto el cargo y las condiciones indicadas arriba. <span class="req">*</span></label>
   </fieldset>
 
   <!-- 7. Declaraciones -->
@@ -165,6 +154,7 @@
 <footer class="wrap foot">Documentos que debes presentar al firmar: cédula de identidad, certificado de AFP, certificado de salud (Fonasa/Isapre) y certificado de antecedentes.</footer>
 
 <script src="assets/config.js"></script>
+<script src="assets/oferta.js"></script>
 <script src="assets/form.js"></script>
 </body>
 </html>

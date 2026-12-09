@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Condiciones de contrato (uso interno) · San Luis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/form.css">
+<style>:root{--brand:#1f4d3a;--accent:#a8572a;--paper:#f4efe4;--head:"Fraunces",Georgia,serif}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Uso interno · Gerencia</p>
+    <h1>San Luis: condiciones del contrato</h1>
+    <p class="lead">Completa el cargo y las condiciones de un nuevo trabajador. Al final se genera un link personal para enviarle. El trabajador verá estas condiciones en gris, sin poder cambiarlas, y deberá aceptarlas.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<form id="ceo" novalidate data-empresa="san-luis">
+  <fieldset>
+    <legend><span class="n">1</span> Trabajador</legend>
+    <div class="grid">
+      <label class="span2">Nombre del trabajador<input name="trabajador_nombre" placeholder="Para identificar el link"></label>
+      <label>RUT del trabajador<input name="trabajador_rut" placeholder="Opcional: amarra el link a este RUT" data-rut></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">2</span> Cargo y lugar</legend>
+    <div class="grid">
+      <label>Cargo <span class="req">*</span><input name="cargo" required></label>
+      <label class="span2">Lugar de trabajo <span class="req">*</span><input name="lugar_trabajo" required placeholder="Dirección del local"></label>
+      <label class="span3">Funciones <span class="req">*</span><textarea name="funciones" rows="3" required></textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">3</span> Plazo y jornada</legend>
+    <div class="grid">
+      <label>Fecha de inicio <span class="req">*</span><input type="date" name="fecha_ingreso" required></label>
+      <label>Tipo de contrato <span class="req">*</span>
+        <select name="tipo_contrato" required><option value="">Seleccione…</option><option>Plazo fijo</option><option>Indefinido</option><option>Por obra o faena</option></select></label>
+      <label class="if-plazo" hidden>Fecha de término <span class="req">*</span><input type="date" name="fecha_termino"></label>
+      <label>Jornada <span class="req">*</span>
+        <select name="jornada" required><option value="">Seleccione…</option><option>Completa (42 horas semanales)</option><option>Parcial (30 horas semanales o menos)</option><option>Por turnos</option><option>Art. 22 inc. 2 (sin límite de jornada)</option></select></label>
+      <label class="span2">Distribución de la jornada <span class="req">*</span><input name="horario" required placeholder="Ej: lunes a sábado, 09:00 a 17:00, con 1 hora de colación"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">4</span> Remuneración</legend>
+    <div class="grid">
+      <label>Sueldo base mensual ($) <span class="req">*</span><input name="sueldo_base" required inputmode="numeric"></label>
+      <label class="span2">Gratificación <span class="req">*</span>
+        <select name="gratificacion" required><option value="">Seleccione…</option>
+          <option>Art. 50: 25% de la remuneración mensual, con tope anual de 4,75 ingresos mínimos, pagada mensualmente</option>
+          <option>Art. 47: 30% de la utilidad líquida, en proporción a lo devengado</option>
+          <option>No aplica / incluida en otro pacto</option></select></label>
+      <label>Colación ($ mensual)<input name="colacion" inputmode="numeric"></label>
+      <label>Movilidad ($ mensual)<input name="movilidad" inputmode="numeric"></label>
+      <label>Bonos u otros haberes<input name="otros_haberes" placeholder="Ej: bono de asistencia $30.000"></label>
+      <label class="span3">Forma y periodicidad de pago <span class="req">*</span><input name="forma_pago" required value="Mensual, por transferencia a la cuenta bancaria del trabajador, a más tardar el último día hábil de cada mes"></label>
+      <label class="span3">Otros acuerdos<textarea name="otros_acuerdos" rows="2" placeholder="Ej: uniforme a cargo de la empresa, beneficios, etc."></textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">5</span> Firma</legend>
+    <div class="grid">
+      <label class="span2">Clave de gerencia <span class="req">*</span><input type="password" name="clave" required autocomplete="current-password"></label>
+    </div>
+    <p class="hint">La clave firma las condiciones para que nadie pueda cambiarlas. No queda guardada en esta página.</p>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit">Generar link para el trabajador</button>
+    <p id="estado" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<section id="resultado" hidden class="gracias">
+  <h2>Link listo</h2>
+  <p>Envía este link solo a <strong id="para"></strong>. Al abrirlo verá estas condiciones y completará sus datos personales.</p>
+  <textarea id="link" class="link-out" rows="4" readonly></textarea>
+  <div class="btns">
+    <button type="button" id="copiar">Copiar link</button>
+    <a id="wsp" class="btn2" style="padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:650" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button type="button" class="btn2" id="otro">Crear otro</button>
+  </div>
+</section>
+</main>
+
+<script src="../assets/oferta.js"></script>
+<script>
+(function () {
+  var f = document.getElementById("ceo"), est = document.getElementById("estado");
+  function plazo() {
+    var on = f.tipo_contrato.value === "Plazo fijo" || f.tipo_contrato.value === "Por obra o faena";
+    document.querySelector(".if-plazo").hidden = !on; f.fecha_termino.required = on && f.tipo_contrato.value === "Plazo fijo";
+  }
+  f.tipo_contrato.addEventListener("change", plazo);
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var malo = null;
+    Array.prototype.forEach.call(f.elements, function (el) {
+      if (!el.willValidate || el.closest("[hidden]")) return;
+      var ok = el.checkValidity(); el.classList.toggle("invalid", !ok); if (!ok && !malo) malo = el;
+    });
+    if (malo) { est.textContent = "Completa los campos marcados en rojo."; est.className = "error"; malo.focus(); return; }
+    var datos = { empresa: f.dataset.empresa, emitida: new Date().toISOString(), id: crypto.randomUUID().slice(0, 8) };
+    Oferta.CAMPOS.forEach(function (c) { var el = f.elements[c[0]]; if (el && !el.closest("[hidden]") && el.value.trim()) datos[c[0]] = el.value.trim(); });
+    var o = Oferta.b64urlEncode(JSON.stringify(datos));
+    Oferta.firmar(f.clave.value, o).then(function (firma) {
+      var link = new URL("../", location.href).href + "#o=" + o + "&f=" + firma;
+      document.getElementById("link").value = link;
+      document.getElementById("para").textContent = datos.trabajador_nombre || "el trabajador";
+      document.getElementById("wsp").href = "https://wa.me/?text=" + encodeURIComponent("Hola, este es tu link para completar tu ficha de ingreso en San Luis: " + link);
+      f.clave.value = ""; f.hidden = true; document.getElementById("resultado").hidden = false; window.scrollTo(0, 0);
+    });
+  });
+  document.getElementById("copiar").onclick = function () {
+    var t = document.getElementById("link"); t.select(); navigator.clipboard.writeText(t.value); this.textContent = "¡Copiado!";
+  };
+  document.getElementById("otro").onclick = function () { location.reload(); };
+})();
+</script>
+</body>
+</html>
