@@ -53,10 +53,28 @@
     show(".if-otra-nac", nac === "Otra");
     show(".if-isapre", form.salud.value === "Isapre");
     show(".if-apv", form.apv.value === "Sí");
-    show(".if-plazo", form.tipo_contrato.value === "Plazo fijo" || form.tipo_contrato.value === "Por obra o faena");
   }
   form.addEventListener("change", refrescar);
   refrescar();
+
+  // ---------- Condiciones fijadas por la empresa ----------
+  var oferta = window.Oferta.leerDeUrl();
+  if (oferta && oferta.datos.empresa !== form.dataset.empresa) oferta = null;
+  var dl = document.getElementById("oferta");
+  if (!oferta) {
+    document.getElementById("sin-oferta").hidden = false;
+    dl.innerHTML = "<dt>Sin condiciones</dt><dd>Abre el formulario desde tu link personal.</dd>";
+    document.getElementById("enviar").disabled = true;
+  } else {
+    window.Oferta.CAMPOS.forEach(function (c) {
+      var v = window.Oferta.formatear(c[0], oferta.datos[c[0]]);
+      if (!v) return;
+      var dt = document.createElement("dt"); dt.textContent = c[1];
+      var dd = document.createElement("dd"); dd.textContent = v;
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    if (oferta.datos.trabajador_rut) { form.rut.value = oferta.datos.trabajador_rut; form.rut.readOnly = true; }
+  }
 
   // ---------- Cargas familiares ----------
   var cont = document.getElementById("cargas");
@@ -114,6 +132,7 @@
     e.preventDefault();
     var malo = validar();
     if (malo) { msg("Revisa los campos marcados en rojo.", true); malo.focus(); return; }
+    if (!oferta) { msg("Falta tu link personal con las condiciones.", true); return; }
     if (!cfg.endpoint) { msg("El envío aún no está activado. Avísale a RR.HH.", true); return; }
 
     var btn = document.getElementById("enviar");
@@ -123,6 +142,8 @@
       empresa_nombre: form.dataset.empresaNombre,
       enviado_en: new Date().toISOString(),
       _hp: form._hp.value,
+      oferta: oferta.o,
+      firma: oferta.f,
       datos: recolectar()
     };
     fetch(cfg.endpoint, {
