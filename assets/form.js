@@ -146,10 +146,16 @@
       firma: oferta.f,
       datos: recolectar()
     };
+    var cuerpo = JSON.stringify(payload);
+    // Destinos adicionales (ej. Google Apps Script): se envían en paralelo, sin esperar respuesta.
+    (cfg.extra || []).forEach(function (url) {
+      fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: cuerpo })
+        .catch(function () {});
+    });
     fetch(cfg.endpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" }, // evita preflight CORS
-      body: JSON.stringify(payload)
+      body: cuerpo
     })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; }); })
       .then(function (j) {
