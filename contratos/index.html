@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contratos (uso interno) · San Luis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/form.css?v=20261210c1">
+<style>
+:root{--brand:#6b4a2b;--accent:#b5763c}
+.ct{border-top:1px solid var(--ink);padding:18px 0 22px}
+.ct h3{margin:0 0 4px;font:600 1.2rem/1.25 var(--head);color:var(--ink)}
+.ct .meta{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.alerta{margin:0 0 12px;padding:12px 16px;background:#fbeee0;border-left:4px solid #b3261e;color:#5a2a1a;font-size:.95rem}
+.alerta ul{margin:6px 0 0;padding-left:18px}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.fila label{flex:1 1 220px}
+.fila button,.fila a{padding:12px 20px;text-decoration:none;font-size:.95rem}
+.ok{color:#2f6b2f;font-weight:600}
+.vacio{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Uso interno · Gerencia</p>
+    <h1>San Luis: contratos</h1>
+    <p class="lead">Aquí aparecen los contratos que se arman solos cuando un trabajador envía su ficha. Revísalos y envíale al trabajador un link privado a su contrato en PDF por WhatsApp. El link vence en 7 días.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<form id="acceso" novalidate>
+  <fieldset>
+    <legend><span class="n">1</span> Clave de gerencia</legend>
+    <div class="grid">
+      <label class="span2">Clave de gerencia <span class="req">*</span><input type="password" name="clave" required autocomplete="current-password"></label>
+    </div>
+    <p class="hint">La misma clave del link de condiciones. No queda guardada en esta página.</p>
+  </fieldset>
+  <div class="actions"><button type="submit">Ver contratos</button><span id="estado" class="hint" style="margin:0"></span></div>
+</form>
+
+<section id="lista" hidden>
+  <fieldset><legend><span class="n">2</span> Contratos</legend><div id="items"></div></fieldset>
+</section>
+</main>
+
+<script src="../assets/config.js?v=20261210c1"></script>
+<script>
+(function () {
+  var EMPRESA = "san-luis", NOMBRE = "San Luis";
+  var endpoint = (window.RRHH_CONFIG && RRHH_CONFIG.endpoint || "").replace(/\/$/, "");
+  var clave = "";
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function firmar(texto) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(clave), { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+      .then(function (k) { return crypto.subtle.sign("HMAC", k, enc.encode(texto)); })
+      .then(function (s) { return Array.from(new Uint8Array(s)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(""); });
+  }
+  function pedir(ruta, extra) {
+    var ts = String(Date.now());
+    return firmar("contratos:" + EMPRESA + ":" + ts).then(function (auth) {
+      var cuerpo = Object.assign({ empresa: EMPRESA, ts: ts, auth: auth }, extra || {});
+      return fetch(endpoint + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    }).then(function (r) { return r.json(); });
+  }
+  function fecha(iso) { if (!iso) return ""; var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+  function numero(t) { var n = String(t || "").replace(/\D/g, ""); if (n.length === 9) n = "56" + n; return /^569\d{8}$/.test(n) ? n : ""; }
+
+  function tarjeta(c, i) {
+    var div = document.createElement("div");
+    div.className = "ct";
+    var alertas = c.revisar && c.revisar.length;
+    div.innerHTML =
+      "<h3>" + esc(c.nombre || c.colaborador) + "</h3>" +
+      "<p class='meta'>" + esc(c.cargo) + (c.fecha_ingreso ? " · ingreso " + fecha(c.fecha_ingreso) : "") + "</p>" +
+      (alertas ? "<div class='alerta'><b>Revisar antes de enviar:</b><ul>" + c.revisar.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
+        "</ul><label class='check' style='margin-top:10px'><input type='checkbox' class='rev'> Ya lo revisé y el PDF está corregido</label></div>" : "") +
+      (c.contrato_pdf ? "" : "<p class='alerta'>Todavía no hay PDF de este contrato.</p>") +
+      "<div class='fila'><label>Celular (WhatsApp)<input type='tel' class='cel' value='" + esc(c.celular ? "+" + c.celular : "") + "' placeholder='+56 9 1234 5678'></label>" +
+      "<button type='button' class='btn2 ver'>Ver PDF</button><button type='button' class='env'>Enviar por WhatsApp</button></div>" +
+      "<p class='res hint' style='margin:10px 0 0'></p>";
+    var env = $(".env", div), ver = $(".ver", div), res = $(".res", div), rev = $(".rev", div);
+    function habilitar() { var ok = !!c.contrato_pdf && (!rev || rev.checked); env.disabled = !ok; ver.disabled = !c.contrato_pdf; }
+    if (rev) rev.addEventListener("change", habilitar);
+    habilitar();
+    function link() {
+      res.textContent = "Creando link privado…";
+      return pedir("/contrato/link", { ruta: c.contrato_pdf }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || "error");
+        return j.url;
+      });
+    }
+    ver.addEventListener("click", function () {
+      link().then(function (u) { res.innerHTML = "<a href='" + esc(u) + "' target='_blank' rel='noopener'>Abrir el contrato</a>"; })
+        .catch(function (e) { res.textContent = "No se pudo: " + e.message; });
+    });
+    env.addEventListener("click", function () {
+      var n = numero($(".cel", div).value);
+      if (!n) { res.textContent = "Revisa el celular: debe ser +56 9 y 8 dígitos."; return; }
+      link().then(function (u) {
+        var primer = (c.nombre || c.colaborador || "").split(" ")[0];
+        var msg = "Hola " + primer + ", te enviamos tu contrato de trabajo con " + NOMBRE +
+          " para que lo revises antes de firmarlo: " + u + " (el link vence en 7 días). Cualquier duda nos avisas.";
+        var wa = "https://wa.me/" + n + "?text=" + encodeURIComponent(msg);
+        res.innerHTML = "<span class='ok'>Link listo.</span> <a class='btn2' style='padding:10px 18px;border-radius:8px;text-decoration:none' target='_blank' rel='noopener' href='" + esc(wa) + "'>Abrir WhatsApp</a>";
+        window.open(wa, "_blank", "noopener");
+      }).catch(function (e) { res.textContent = "No se pudo: " + e.message; });
+    });
+    return div;
+  }
+
+  $("#acceso").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    clave = this.clave.value;
+    if (!clave) return;
+    $("#estado").textContent = "Cargando…";
+    pedir("/contratos").then(function (j) {
+      if (!j.ok) throw new Error(j.error || "error");
+      $("#estado").textContent = "";
+      var items = $("#items"); items.innerHTML = "";
+      if (!j.contratos.length) items.innerHTML = "<p class='vacio'>Todavía no hay contratos.</p>";
+      j.contratos.forEach(function (c, i) { items.appendChild(tarjeta(c, i)); });
+      $("#lista").hidden = false;
+    }).catch(function (e) { $("#estado").textContent = "No se pudo: " + e.message; });
+  });
+})();
+</script>
+</body>
+</html>
