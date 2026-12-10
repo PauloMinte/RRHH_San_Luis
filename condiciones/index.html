@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css?v=20261210e">
+<link rel="stylesheet" href="../assets/form.css?v=20261210f">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -93,7 +93,7 @@
 <section id="resultado" hidden class="gracias">
   <h2>Link listo</h2>
   <p>Envía este link solo a <strong id="para"></strong>. Al abrirlo verá estas condiciones y completará sus datos personales.</p>
-  <textarea id="link" class="link-out" rows="4" readonly></textarea>
+  <textarea id="link" class="link-out" rows="2" readonly></textarea>
   <div class="btns">
     <button type="button" id="copiar">Copiar link</button>
     <a id="wsp" class="btn2" style="padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:650" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -102,8 +102,9 @@
 </section>
 </main>
 
-<script src="../assets/oferta.js?v=20261210e"></script>
-<script src="../assets/liquido.js?v=20261210e"></script>
+<script src="../assets/config.js?v=20261210f"></script>
+<script src="../assets/oferta.js?v=20261210f"></script>
+<script src="../assets/liquido.js?v=20261210f"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
@@ -194,12 +195,29 @@
     var datos = { empresa: f.dataset.empresa, emitida: new Date().toISOString(), id: crypto.randomUUID().slice(0, 8) };
     Oferta.CAMPOS.forEach(function (c) { var el = f.elements[c[0]]; if (el && !el.closest("[hidden]") && el.value.trim()) datos[c[0]] = el.value.trim(); });
     var o = Oferta.b64urlEncode(JSON.stringify(datos));
+    var base = new URL("../", location.href).href;
+    var ep = (window.RRHH_CONFIG || {}).endpoint;
+    est.textContent = "Generando link…"; est.className = "";
     Oferta.firmar(f.clave.value, o).then(function (firma) {
-      var link = new URL("../", location.href).href + "#o=" + o + "&f=" + firma;
+      var largo = base + "#o=" + o + "&f=" + firma;
+      // Link corto: se guarda la oferta firmada en el Worker. Si falla, se usa el link largo.
+      var corto = !ep ? Promise.resolve(null) : fetch(ep.replace(/\/$/, "") + "/oferta", {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ oferta: o, firma: firma })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j.ok) return base + "#c=" + j.codigo;
+        if (/clave/.test(j.error || "")) throw new Error("clave");
+        return null;
+      }, function () { return null; });
+      return corto.then(function (c) { return c || largo; });
+    }).then(function (link) {
+      est.textContent = "";
       document.getElementById("link").value = link;
       document.getElementById("para").textContent = datos.trabajador_nombre || "el trabajador";
       document.getElementById("wsp").href = "https://wa.me/?text=" + encodeURIComponent("Hola, este es tu link para completar tu ficha de ingreso en San Luis: " + link);
       f.clave.value = ""; f.hidden = true; document.getElementById("resultado").hidden = false; window.scrollTo(0, 0);
+    }).catch(function (e) {
+      est.textContent = e.message === "clave" ? "La clave de gerencia no es correcta." : "No se pudo generar el link.";
+      est.className = "error";
     });
   });
   document.getElementById("copiar").onclick = function () {

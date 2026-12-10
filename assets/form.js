@@ -58,9 +58,12 @@
   refrescar();
 
   // ---------- Condiciones fijadas por la empresa ----------
-  var oferta = window.Oferta.leerDeUrl();
-  if (oferta && oferta.datos.empresa !== form.dataset.empresa) oferta = null;
+  var oferta = null;
   var dl = document.getElementById("oferta");
+  function mostrarOferta(o) {
+  oferta = o;
+  if (oferta && oferta.datos.empresa !== form.dataset.empresa) oferta = null;
+  dl.innerHTML = "";
   if (!oferta) {
     document.getElementById("sin-oferta").hidden = false;
     dl.innerHTML = "<dt>Sin condiciones</dt><dd>Abre el formulario desde tu link personal.</dd>";
@@ -74,6 +77,9 @@
       dl.appendChild(dt); dl.appendChild(dd);
     });
     if (oferta.datos.trabajador_rut) { form.rut.value = oferta.datos.trabajador_rut; form.rut.readOnly = true; }
+    document.getElementById("enviar").disabled = false;
+  }
+  actualizarLiquido();
   }
 
   // ---------- Sueldo líquido estimado ----------
@@ -197,4 +203,8 @@
         btn.disabled = false;
       });
   });
+  // Link largo (#o=...&f=...) o link corto (#c=codigo, se busca en el Worker)
+  dl.innerHTML = "<dt>Cargando…</dt><dd>Buscando tus condiciones.</dd>";
+  document.getElementById("enviar").disabled = true;
+  window.Oferta.obtener(cfg.endpoint).then(mostrarOferta, function () { mostrarOferta(null); });
 })();

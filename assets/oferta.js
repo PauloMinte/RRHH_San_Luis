@@ -34,6 +34,16 @@ window.Oferta = (function () {
     if (!o || !f) return null;
     try { return { o: o, f: f, datos: JSON.parse(b64urlDecode(o)) }; } catch (e) { return null; }
   }
+  // Devuelve una promesa con la oferta: del link largo, o del Worker si el link es corto (#c=codigo).
+  function obtener(endpoint) {
+    var h = new URLSearchParams(location.hash.slice(1)), c = h.get("c");
+    if (!c) return Promise.resolve(leerDeUrl());
+    if (!endpoint || !/^[A-Za-z0-9]{6,16}$/.test(c)) return Promise.resolve(null);
+    return fetch(endpoint.replace(/\/$/, "") + "/oferta/" + c).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) return null;
+      return { o: j.oferta, f: j.firma, datos: JSON.parse(b64urlDecode(j.oferta)) };
+    });
+  }
   function formatear(k, v) {
     if (!v) return "";
     if (/^fecha/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var p = v.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
@@ -42,5 +52,5 @@ window.Oferta = (function () {
     }
     return v;
   }
-  return { CAMPOS: CAMPOS, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode, firmar: firmar, leerDeUrl: leerDeUrl, formatear: formatear };
+  return { CAMPOS: CAMPOS, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode, firmar: firmar, leerDeUrl: leerDeUrl, obtener: obtener, formatear: formatear };
 })();
