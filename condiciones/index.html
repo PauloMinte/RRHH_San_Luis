@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css?v=20261210g">
+<link rel="stylesheet" href="../assets/form.css?v=20261210h">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -103,9 +103,9 @@
 </section>
 </main>
 
-<script src="../assets/config.js?v=20261210g"></script>
-<script src="../assets/oferta.js?v=20261210g"></script>
-<script src="../assets/liquido.js?v=20261210g"></script>
+<script src="../assets/config.js?v=20261210h"></script>
+<script src="../assets/oferta.js?v=20261210h"></script>
+<script src="../assets/liquido.js?v=20261210h"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
@@ -218,7 +218,7 @@
       if (cel.length === 9 && cel[0] === "9") cel = "56" + cel; else if (cel.length === 8) cel = "569" + cel;
       var nombre = (datos.trabajador_nombre || "").split(" ")[0];
       var fechaIni = datos.fecha_ingreso ? datos.fecha_ingreso.split("-").reverse().join("-") : "";
-      var texto = "¡Hola" + (nombre ? " " + nombre : "") + "! 👋 Te damos la bienvenida a *San Luis*." +
+      var texto = "¡Hola" + (nombre ? " " + nombre : "") + "! Te damos la bienvenida a *San Luis*." +
         (datos.cargo ? "\n\nNos alegra que te sumes al equipo como *" + datos.cargo + "*" + (fechaIni ? ", a partir del " + fechaIni : "") + "." : "") +
         "\n\nPara preparar tu contrato, completa tu ficha de ingreso en este link:\n" + link +
         "\n\nAhí verás tus condiciones (cargo, jornada y sueldo) y podrás aceptarlas. Ten a mano tu cédula de identidad, tu AFP, tu sistema de salud (Fonasa o Isapre) y tus datos bancarios." +
