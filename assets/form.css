@@ -46,3 +46,13 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .aviso{border:1.5px solid var(--accent);padding:14px 18px;margin-bottom:26px;background:var(--field)}
 .link-out{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.8rem}
 .foot{color:var(--muted);font-size:.85rem;padding-top:6px;padding-bottom:48px}
+.liquido{margin:0 0 18px;padding:18px 20px;background:var(--field);border:1px solid var(--rule);border-radius:6px}
+.liq-titulo{margin:0;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.liq-monto{margin:4px 0 10px;font:700 2.1rem/1.1 var(--head);color:var(--brand)}
+.liq-monto span{font-size:.95rem;font-weight:400;color:var(--muted)}
+.liquido table{width:100%;border-collapse:collapse;font-size:.93rem}
+.liquido td{padding:5px 0;border-bottom:1px dotted var(--rule)}
+.liquido td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.liquido tr.sub td{font-weight:600}
+.liquido tr.total td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--ink);padding-top:8px}
+.liq-nota{margin:10px 0 0;font-size:.85rem;color:var(--muted)}

@@ -76,6 +76,34 @@
     if (oferta.datos.trabajador_rut) { form.rut.value = oferta.datos.trabajador_rut; form.rut.readOnly = true; }
   }
 
+  // ---------- Sueldo líquido estimado ----------
+  var boxLiq = document.getElementById("liquido");
+  function pesos(n) { return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function fila(t, v, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + t + "</td><td>" + v + "</td></tr>"; }
+  function actualizarLiquido() {
+    if (!boxLiq || !oferta || !window.Liquido || !oferta.datos.sueldo_base) return;
+    var r = window.Liquido.calcular(oferta.datos, { afp: form.afp.value, salud: form.salud.value, isapre_plan: form.isapre_plan.value });
+    var h = '<p class="liq-titulo">Sueldo líquido estimado</p>';
+    if (!r.completo) { boxLiq.innerHTML = h + '<p class="liq-nota">Elige tu AFP y tu sistema de salud en la sección 3 y aquí verás tu sueldo líquido estimado.</p>'; boxLiq.hidden = false; return; }
+    h += '<p class="liq-monto">' + pesos(r.liquido) + '<span> al mes</span></p>';
+    h += "<table>" + fila("Sueldo base", pesos(r.base));
+    if (r.gratificacion) h += fila("Gratificación legal (25%, con tope)", pesos(r.gratificacion));
+    h += fila("Total imponible", pesos(r.imponible), "sub");
+    h += fila("AFP " + (form.afp.value || "") + (r.tasa_afp ? " (" + (r.tasa_afp * 100).toFixed(2).replace(".", ",") + "%)" : ""), "− " + pesos(r.afp));
+    h += fila(form.salud.value === "Isapre" ? "Salud (plan Isapre)" : "Salud (7%)", "− " + pesos(r.salud));
+    if (r.cesantia) h += fila("Seguro de cesantía (0,6%)", "− " + pesos(r.cesantia));
+    if (r.impuesto) h += fila("Impuesto único", "− " + pesos(r.impuesto));
+    if (r.no_imponible) h += fila("Colación y movilidad (no imponible)", "+ " + pesos(r.no_imponible));
+    h += fila("Líquido estimado", pesos(r.liquido), "total") + "</table>";
+    h += '<p class="liq-nota">Es una estimación con valores de ' + r.periodo + '. El monto exacto se informa en cada liquidación de sueldo.' + (r.notas.length ? " " + r.notas.join(" ") : "") + "</p>";
+    boxLiq.innerHTML = h; boxLiq.hidden = false;
+  }
+  ["afp", "salud", "isapre_plan"].forEach(function (n) {
+    form[n].addEventListener("change", actualizarLiquido); form[n].addEventListener("input", actualizarLiquido);
+  });
+  if (window.Liquido) window.Liquido._onUpdate = actualizarLiquido;
+  actualizarLiquido();
+
   // ---------- Cargas familiares ----------
   var cont = document.getElementById("cargas");
   function dibujarCargas() {
