@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css?v=20261210c">
+<link rel="stylesheet" href="../assets/form.css?v=20261210d">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -103,8 +103,8 @@
 </section>
 </main>
 
-<script src="../assets/oferta.js?v=20261210c"></script>
-<script src="../assets/liquido.js?v=20261210c"></script>
+<script src="../assets/oferta.js?v=20261210d"></script>
+<script src="../assets/liquido.js?v=20261210d"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
@@ -180,6 +180,10 @@
     f.elements[k].addEventListener("change", calcular); f.elements[k].addEventListener("input", calcular);
   });
   aplicarOpcion();
+  // Revalida ante cualquier cambio y cuando el navegador restaura el formulario (volver atrás / recargar).
+  f.addEventListener("change", function () { revisarMinimo(); });
+  window.addEventListener("pageshow", function () { revisarMinimo(); calcular(); });
+  setTimeout(function () { revisarMinimo(); calcular(); }, 0);
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var malo = null;
