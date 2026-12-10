@@ -5,3 +5,6 @@ RRHH/Contratos/Borradores/*
 !RRHH/Contratos/Borradores/LEEME.txt
 RRHH/Contratos/Firmados/*
 !RRHH/Contratos/Firmados/LEEME.txt
+# Claves de gerencia: solo en el PC de Paulo, nunca en GitHub
+CLAVES.md
+**/CLAVES.md
