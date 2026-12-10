@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css?v=20261210b">
+<link rel="stylesheet" href="../assets/form.css?v=20261210c">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -103,8 +103,8 @@
 </section>
 </main>
 
-<script src="../assets/oferta.js?v=20261210b"></script>
-<script src="../assets/liquido.js?v=20261210b"></script>
+<script src="../assets/oferta.js?v=20261210c"></script>
+<script src="../assets/liquido.js?v=20261210c"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
@@ -121,12 +121,21 @@
   Array.prototype.forEach.call(f.base_opcion.options, function (o) {
     if (o.value !== "otro") o.textContent = "Mínimo jornada " + o.value + " h ($" + fmt(minimo(+o.value)) + ")";
   });
-  function aplicarOpcion() { if (f.base_opcion.value !== "otro") f.sueldo_base.value = String(minimo(+f.base_opcion.value)); revisarMinimo(); calcular(); }
+  var JORNADA_POR_HORAS = { "42": "Completa (42 horas semanales)", "30": "Parcial (30 horas semanales)", "20": "Parcial (20 horas semanales)" };
+  function aplicarOpcion() {
+    var op = f.base_opcion.value;
+    if (op !== "otro") {
+      f.sueldo_base.value = String(minimo(+op));
+      // Si el mínimo elegido es de otra jornada, se ajusta la jornada para que coincidan.
+      if (String(horasJornada()) !== op || !f.jornada.value) f.jornada.value = JORNADA_POR_HORAS[op];
+    }
+    revisarMinimo(); calcular();
+  }
   function revisarMinimo() {
     var n = parseInt(String(f.sueldo_base.value).replace(/\D/g, ""), 10) || 0, min = minimo(horasJornada());
     var err = f.querySelector('.err[data-for="sueldo_base"]');
     var bajo = n > 0 && n < min;
-    err.textContent = bajo ? "Bajo el mínimo legal para esta jornada ($" + fmt(min) + ")." : "";
+    err.textContent = bajo ? "Este monto es menor al sueldo mínimo de una jornada de " + horasJornada() + " horas ($" + fmt(min) + "). Sube el monto o cambia la jornada." : "";
     f.sueldo_base.setCustomValidity(bajo ? "bajo mínimo" : "");
   }
   f.jornada.addEventListener("change", function () {
