@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css">
+<link rel="stylesheet" href="../assets/form.css?v=20261210b">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -54,7 +54,14 @@
   <fieldset>
     <legend><span class="n">4</span> Remuneración</legend>
     <div class="grid">
-      <label>Sueldo base mensual ($) <span class="req">*</span><input name="sueldo_base" required inputmode="numeric"></label>
+      <label>Sueldo base <span class="req">*</span>
+        <select name="base_opcion">
+          <option value="42">Mínimo jornada 42 h ($553.553)</option>
+          <option value="30">Mínimo jornada 30 h ($395.395)</option>
+          <option value="20">Mínimo jornada 20 h ($263.597)</option>
+          <option value="otro">Otro monto</option>
+        </select></label>
+      <label>Monto sueldo base mensual ($) <span class="req">*</span><input name="sueldo_base" required inputmode="numeric"><small class="err" data-for="sueldo_base"></small></label>
       <label class="span2">Gratificación <span class="req">*</span>
         <select name="gratificacion" required><option value="">Seleccione…</option>
           <option>Art. 50: 25% de la remuneración mensual, con tope anual de 4,75 ingresos mínimos, pagada mensualmente</option>
@@ -76,6 +83,8 @@
     <p class="hint">La clave firma las condiciones para que nadie pueda cambiarlas. No queda guardada en esta página.</p>
   </fieldset>
 
+  <div id="liquido" class="liquido" hidden></div>
+
   <div class="actions">
     <button type="submit">Generar link para el trabajador</button>
     <p id="estado" role="status" aria-live="polite"></p>
@@ -94,7 +103,8 @@
 </section>
 </main>
 
-<script src="../assets/oferta.js"></script>
+<script src="../assets/oferta.js?v=20261210b"></script>
+<script src="../assets/liquido.js?v=20261210b"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
@@ -103,6 +113,64 @@
     document.querySelector(".if-plazo").hidden = !on; f.fecha_termino.required = on && f.tipo_contrato.value === "Plazo fijo";
   }
   f.tipo_contrato.addEventListener("change", plazo);
+
+  // ---- Sueldo base: mínimos por jornada ----
+  function minimo(h) { return Math.round(Liquido.VALORES.ingreso_minimo * h / 42); }
+  function horasJornada() { var j = f.jornada.value; return /20 horas/.test(j) ? 20 : /30 horas/.test(j) ? 30 : 42; }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  Array.prototype.forEach.call(f.base_opcion.options, function (o) {
+    if (o.value !== "otro") o.textContent = "Mínimo jornada " + o.value + " h ($" + fmt(minimo(+o.value)) + ")";
+  });
+  function aplicarOpcion() { if (f.base_opcion.value !== "otro") f.sueldo_base.value = String(minimo(+f.base_opcion.value)); revisarMinimo(); calcular(); }
+  function revisarMinimo() {
+    var n = parseInt(String(f.sueldo_base.value).replace(/\D/g, ""), 10) || 0, min = minimo(horasJornada());
+    var err = f.querySelector('.err[data-for="sueldo_base"]');
+    var bajo = n > 0 && n < min;
+    err.textContent = bajo ? "Bajo el mínimo legal para esta jornada ($" + fmt(min) + ")." : "";
+    f.sueldo_base.setCustomValidity(bajo ? "bajo mínimo" : "");
+  }
+  f.jornada.addEventListener("change", function () {
+    if (f.base_opcion.value !== "otro") { f.base_opcion.value = String(horasJornada()); aplicarOpcion(); } else { revisarMinimo(); calcular(); }
+  });
+  f.base_opcion.addEventListener("change", aplicarOpcion);
+  f.sueldo_base.addEventListener("input", function () {
+    var n = String(f.sueldo_base.value).replace(/\D/g, "");
+    var coincide = ["42", "30", "20"].filter(function (h) { return String(minimo(+h)) === n; })[0];
+    f.base_opcion.value = coincide || "otro"; revisarMinimo(); calcular();
+  });
+
+  // ---- Vista previa del líquido ----
+  var box = document.getElementById("liquido");
+  function pesos(n) { return "$" + fmt(n); }
+  function calcular() {
+    if (!window.Liquido) return;
+    var cond = {};
+    ["sueldo_base", "gratificacion", "colacion", "movilidad", "tipo_contrato", "otros_haberes"].forEach(function (k) { cond[k] = f.elements[k].value; });
+    if (!cond.sueldo_base) { box.hidden = true; return; }
+    var afps = Object.keys(Liquido.VALORES.afp);
+    var rs = afps.map(function (a) { return Liquido.calcular(cond, { afp: a, salud: "Fonasa" }); });
+    var sel = box.querySelector("select"), elegido = sel ? sel.value : "Modelo";
+    var r = rs[afps.indexOf(elegido)] || rs[0];
+    var min = Math.min.apply(null, rs.map(function (x) { return x.liquido; })), max = Math.max.apply(null, rs.map(function (x) { return x.liquido; }));
+    var h = '<p class="liq-titulo">Sueldo líquido estimado del trabajador</p>';
+    h += '<p class="liq-monto">' + pesos(r.liquido) + '<span> al mes (con Fonasa y AFP ' + elegido + ')</span></p>';
+    h += '<label style="max-width:260px">Calcular con AFP<select>' + afps.map(function (a) { return "<option" + (a === elegido ? " selected" : "") + ">" + a + "</option>"; }).join("") + "</select></label>";
+    h += '<table style="margin-top:10px">' +
+      "<tr><td>Imponible (base + gratificación)</td><td>" + pesos(r.imponible) + "</td></tr>" +
+      "<tr><td>AFP " + elegido + "</td><td>− " + pesos(r.afp) + "</td></tr>" +
+      "<tr><td>Salud Fonasa (7%)</td><td>− " + pesos(r.salud) + "</td></tr>" +
+      (r.cesantia ? "<tr><td>Seguro de cesantía (0,6%)</td><td>− " + pesos(r.cesantia) + "</td></tr>" : "") +
+      (r.impuesto ? "<tr><td>Impuesto único</td><td>− " + pesos(r.impuesto) + "</td></tr>" : "") +
+      (r.no_imponible ? "<tr><td>Colación y movilidad</td><td>+ " + pesos(r.no_imponible) + "</td></tr>" : "") +
+      '<tr class="total"><td>Líquido estimado</td><td>' + pesos(r.liquido) + "</td></tr></table>";
+    h += '<p class="liq-nota">Según la AFP que elija el trabajador quedaría entre ' + pesos(min) + " y " + pesos(max) + " con Fonasa (con Isapre puede ser menos). Valores de " + r.periodo + ".</p>";
+    box.innerHTML = h; box.hidden = false;
+    box.querySelector("select").onchange = calcular;
+  }
+  ["gratificacion", "colacion", "movilidad", "tipo_contrato"].forEach(function (k) {
+    f.elements[k].addEventListener("change", calcular); f.elements[k].addEventListener("input", calcular);
+  });
+  aplicarOpcion();
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var malo = null;
