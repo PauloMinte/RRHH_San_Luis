@@ -7,7 +7,7 @@
 <title>Condiciones de contrato (uso interno) · San Luis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/form.css?v=20261210d">
+<link rel="stylesheet" href="../assets/form.css?v=20261210e">
 <style>:root{--brand:#6b4a2b;--accent:#a8743f}</style>
 </head>
 <body>
@@ -62,6 +62,7 @@
           <option value="otro">Otro monto</option>
         </select></label>
       <label>Monto sueldo base mensual ($) <span class="req">*</span><input name="sueldo_base" required inputmode="numeric"><small class="err" data-for="sueldo_base"></small></label>
+      <div id="liquido" class="liquido span3" hidden></div>
       <label class="span2">Gratificación <span class="req">*</span>
         <select name="gratificacion" required><option value="">Seleccione…</option>
           <option>Art. 50: 25% de la remuneración mensual, con tope anual de 4,75 ingresos mínimos, pagada mensualmente</option>
@@ -83,8 +84,6 @@
     <p class="hint">La clave firma las condiciones para que nadie pueda cambiarlas. No queda guardada en esta página.</p>
   </fieldset>
 
-  <div id="liquido" class="liquido" hidden></div>
-
   <div class="actions">
     <button type="submit">Generar link para el trabajador</button>
     <p id="estado" role="status" aria-live="polite"></p>
@@ -103,8 +102,8 @@
 </section>
 </main>
 
-<script src="../assets/oferta.js?v=20261210d"></script>
-<script src="../assets/liquido.js?v=20261210d"></script>
+<script src="../assets/oferta.js?v=20261210e"></script>
+<script src="../assets/liquido.js?v=20261210e"></script>
 <script>
 (function () {
   var f = document.getElementById("ceo"), est = document.getElementById("estado");
