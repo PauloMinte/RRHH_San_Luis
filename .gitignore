@@ -1,0 +1,7 @@
+# Datos personales: nunca subir fichas ni contratos de trabajadores (repo público)
+RRHH/Fichas de trabajadores/*
+!RRHH/Fichas de trabajadores/LEEME.md
+RRHH/Contratos/Borradores/*
+!RRHH/Contratos/Borradores/LEEME.txt
+RRHH/Contratos/Firmados/*
+!RRHH/Contratos/Firmados/LEEME.txt
